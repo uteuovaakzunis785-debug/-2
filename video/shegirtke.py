@@ -1,6 +1,7 @@
 """Шегіртке: жер астындағы жайлы үй — 16 секундтық 2D анимация (720x1280).
 
 Іске қосу:  python3 shegirtke.py  ->  shegirtke.mp4
+            python3 shegirtke.py --en  ->  grasshopper.mp4 (English)
 Қажет: pycairo, numpy, ffmpeg.
 """
 import math
@@ -16,7 +17,10 @@ W, H = 720, 1280
 FPS = 24
 DUR = 16.0
 NFRAMES = int(DUR * FPS)
-OUT = sys.argv[1] if len(sys.argv) > 1 else "shegirtke.mp4"
+EN = "--en" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--en"]
+OUT = ARGS[0] if ARGS else ("grasshopper.mp4" if EN else "shegirtke.mp4")
+TITLE = (("Sweet dreams,", 560), ("little grasshopper!", 625)) if EN else (("Тәтті түс,", 560), ("шегіртке!", 625))
 
 TAU = math.tau
 
@@ -941,7 +945,7 @@ def draw_frame(t):
     if ta > 0:
         ctx.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         ctx.set_font_size(46)
-        for line, y in (("Тәтті түс,", 560), ("шегіртке!", 625)):
+        for line, y in TITLE:
             ext = ctx.text_extents(line)
             x = W / 2 - ext.width / 2 - ext.x_bearing
             ctx.set_source_rgba(0, 0, 0, 0.5 * ta)
